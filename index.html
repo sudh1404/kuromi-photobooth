@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>✦ Kuromi Photobooth ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET ─────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09000a;--card:#120013;--border:#3a1060;
+  --purple:#7b2fff;--violet:#b06eff;--lilac:#d4aaff;
+  --pink:#ff6eb4;--white:#f0e8ff;--dim:#6a4a8a;
+  --px:'Pixelify Sans',monospace;--nu:'Nunito',sans-serif;
+}
+html,body{
+  background:var(--bg);color:var(--white);font-family:var(--nu);
+  min-height:100vh;overflow-x:hidden;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ctext y='20' font-size='18'%3E💀%3C/text%3E%3C/svg%3E") 12 12,auto;
+}
+
+/* ── BG ────────────────────────────────────────── */
+#bg-wrap{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deco{position:absolute;pointer-events:none;user-select:none;animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(110vh) rotate(0deg)}to{transform:translateY(-10vh) rotate(360deg)}}
+.star{position:absolute;border-radius:50%;background:var(--lilac);animation:twinkle ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.07;transform:scale(1)}50%{opacity:.5;transform:scale(1.6)}}
+
+/* ── HEARTS ────────────────────────────────────── */
+#heart-wrap{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.hw{position:absolute;bottom:-60px;animation:hrise linear forwards}
+@keyframes hrise{
+  0%  {transform:translateY(0) translateX(0);opacity:0}
+  6%  {opacity:1}
+  94% {opacity:.85}
+  100%{transform:translateY(var(--hy,0px)) translateX(var(--hx,0px));opacity:0}
+}
+.hi{animation:hbob ease-in-out infinite,hglow ease-in-out infinite}
+@keyframes hbob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.12)}}
+@keyframes hglow{0%,100%{filter:drop-shadow(0 0 5px rgba(255,110,180,.7))}50%{filter:drop-shadow(0 0 12px rgba(180,100,255,.9))}}
+
+/* ── LAYOUT ────────────────────────────────────── */
+.page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+/* ── HEADER ────────────────────────────────────── */
+header{text-align:center;margin-bottom:2rem;animation:dropin .65s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes dropin{from{opacity:0;transform:translateY(-22px) scale(.93)}to{opacity:1;transform:none}}
+.eyebrow{font-family:var(--px);font-size:.68rem;letter-spacing:5px;color:var(--violet);text-transform:uppercase;margin-bottom:.35rem}
+h1{font-family:var(--px);font-size:clamp(1.9rem,5vw,3rem);font-weight:700;
+   color:var(--white);text-shadow:0 0 28px var(--purple);line-height:1.15}
+h1 em{color:var(--pink);font-style:normal}
+.sub{font-family:var(--px);font-size:.65rem;color:var(--dim);letter-spacing:3px;margin-top:.4rem}
+.skulls{font-size:1rem;letter-spacing:8px;margin-top:.4rem;opacity:.6}
+
+/* ── DIVIDER ───────────────────────────────────── */
+.div{display:flex;align-items:center;gap:10px;margin:1rem 0 1.6rem}
+.div-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--dim),transparent)}
+
+/* ── GRID ──────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr 295px;gap:1.6rem;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+/* ── CARD ──────────────────────────────────────── */
+.card{
+  background:linear-gradient(145deg,var(--card),var(--bg));
+  border:1px solid var(--border);border-radius:14px;padding:1.3rem;
+  box-shadow:0 0 28px rgba(123,47,255,.1);position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,rgba(123,47,255,.06),transparent 60%);
+}
+
+/* ── LABEL ─────────────────────────────────────── */
+.lbl{
+  font-family:var(--px);font-size:.58rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--dim);margin:1rem 0 .5rem;display:flex;align-items:center;gap:8px;
+}
+.lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.lbl:first-child{margin-top:0}
+
+/* ── VIDEO ─────────────────────────────────────── */
+.vid-wrap{
+  position:relative;border-radius:10px;overflow:hidden;
+  border:2px solid var(--border);background:#060006;aspect-ratio:4/3;
+}
+#video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+
+#filterOverlay{position:absolute;inset:0;pointer-events:none;border-radius:8px;mix-blend-mode:screen;transition:background .3s}
+.vc{position:absolute;width:18px;height:18px;border-color:var(--violet);border-style:solid;opacity:.45}
+.vc.tl{top:7px;left:7px;border-width:2px 0 0 2px}
+.vc.tr{top:7px;right:7px;border-width:2px 2px 0 0}
+.vc.bl{bottom:7px;left:7px;border-width:0 0 2px 2px}
+.vc.br{bottom:7px;right:7px;border-width:0 2px 2px 0}
+.live{
+  position:absolute;top:9px;right:9px;display:flex;align-items:center;gap:5px;
+  font-family:var(--px);font-size:.52rem;color:var(--pink);letter-spacing:1px;
+  background:rgba(9,0,10,.75);padding:3px 8px;border-radius:20px;
+}
+.live::before{
+  content:'';width:5px;height:5px;border-radius:50%;
+  background:var(--pink);box-shadow:0 0 5px var(--pink);animation:blink 1.4s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+#countdown{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  font-family:var(--px);font-size:5rem;font-weight:700;
+  color:var(--pink);text-shadow:0 0 30px var(--pink);background:rgba(9,0,10,.45);
+}
+#countdown.pop{animation:cpop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cpop{from{transform:scale(2);opacity:0}to{transform:scale(1);opacity:1}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;border-radius:8px;transition:opacity .05s}
+
+/* ── BUTTONS ROW ───────────────────────────────── */
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{
+  font-family:var(--px);font-size:.56rem;letter-spacing:1px;
+  padding:5px 11px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--dim);cursor:pointer;transition:all .15s;
+}
+.fbtn:hover{border-color:var(--violet);color:var(--lilac)}
+.fbtn.on{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 0 10px rgba(123,47,255,.5)}
+
+
+/* ── SHOOT ─────────────────────────────────────── */
+.shoot-wrap{text-align:center;margin-top:1rem}
+.shoot{
+  font-family:var(--px);font-size:.82rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  padding:13px 36px;border-radius:50px;border:2px solid var(--pink);
+  background:rgba(255,110,180,.1);color:var(--pink);cursor:pointer;transition:all .2s;
+  box-shadow:0 0 16px rgba(255,110,180,.18);position:relative;overflow:hidden;
+}
+.shoot::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--pink),var(--purple));opacity:0;transition:opacity .2s}
+.shoot:hover:not(:disabled){color:#fff;box-shadow:0 0 26px rgba(255,110,180,.4);transform:translateY(-2px)}
+.shoot:hover:not(:disabled)::before{opacity:1}
+.shoot span{position:relative;z-index:1}
+.shoot:disabled{opacity:.3;cursor:not-allowed}
+.shots-left{font-family:var(--px);font-size:.56rem;color:var(--dim);margin-top:.5rem;letter-spacing:2px}
+
+/* ── START SCREEN ──────────────────────────────── */
+#start-screen{text-align:center;padding:2.5rem 1.5rem}
+.s-icon{font-size:3.5rem;margin-bottom:.8rem;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.s-desc{font-size:.88rem;color:var(--lilac);line-height:2;margin-bottom:.4rem}
+.s-note{font-family:var(--px);font-size:.52rem;color:var(--dim);letter-spacing:1px;margin-top:.5rem}
+.s-btn{
+  font-family:var(--px);font-size:.78rem;font-weight:700;letter-spacing:3px;
+  padding:13px 42px;border-radius:50px;border:2px solid var(--purple);
+  background:rgba(123,47,255,.15);color:var(--violet);cursor:pointer;transition:all .2s;
+  margin-top:1.2rem;box-shadow:0 0 16px rgba(123,47,255,.18);
+}
+.s-btn:hover{background:var(--purple);color:#fff;box-shadow:0 0 26px rgba(123,47,255,.5);transform:translateY(-2px)}
+
+/* ── STRIP ─────────────────────────────────────── */
+.strip-card{position:sticky;top:1rem}
+.strip-paper{
+  background:#fff;border-radius:6px;padding:9px 9px 13px;
+  box-shadow:0 4px 22px rgba(0,0,0,.55);
+}
+.strip-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.strip-brand{font-family:var(--px);font-size:.48rem;color:#9b59b6;letter-spacing:2px}
+.strip-date{font-family:var(--px);font-size:.44rem;color:#bbb}
+.strip-slots{display:flex;flex-direction:column;gap:5px}
+.strip-slot{
+  width:100%;aspect-ratio:4/3;border-radius:3px;overflow:hidden;
+  border:1px solid #e0d0f0;
+  background:repeating-linear-gradient(45deg,#faf5ff,#faf5ff 4px,#f0e8ff 4px,#f0e8ff 8px);
+}
+.strip-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot-ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.slot-ph span{font-size:1.5rem;opacity:.22}
+.slot-ph p{font-family:var(--px);font-size:.42rem;color:#c0a0d0;letter-spacing:1px}
+.strip-footer{text-align:center;margin-top:8px;font-family:var(--px);font-size:.48rem;color:#c0a0d0;letter-spacing:2px}
+
+/* ── SWATCHES ──────────────────────────────────── */
+.sw-row{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.sw.on{border-color:var(--white);transform:scale(1.2)}
+.sw:hover:not(.on){transform:scale(1.1)}
+
+/* ── ACTION BUTTONS ────────────────────────────── */
+.abt{
+  width:100%;font-family:var(--px);font-size:.6rem;font-weight:600;
+  padding:10px;border-radius:8px;letter-spacing:2px;text-transform:uppercase;
+  cursor:pointer;transition:all .15s;text-align:center;display:block;border:none;
+}
+.abt.pri{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 4px 13px rgba(123,47,255,.3);margin-bottom:7px}
+.abt.pri:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px rgba(123,47,255,.45)}
+.abt.sec{background:transparent;border:1px solid var(--border);color:var(--dim)}
+.abt.sec:hover{border-color:var(--violet);color:var(--lilac)}
+.abt:disabled{opacity:.3;cursor:not-allowed;transform:none!important}
+
+/* ── TOAST ─────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  color:#fff;font-family:var(--px);font-size:.62rem;letter-spacing:2px;
+  padding:9px 22px;border-radius:50px;z-index:9999;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+  box-shadow:0 4px 16px rgba(123,47,255,.4);white-space:nowrap;
+}
+#toast.show{opacity:1}
+
+/* ── CONFETTI ──────────────────────────────────── */
+.conf{position:fixed;pointer-events:none;z-index:9998;animation:cfall linear forwards}
+@keyframes cfall{from{transform:translateY(-10px) rotate(0);opacity:1}to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="bg-wrap"></div>
+<div id="heart-wrap"></div>
+
+<div class="page">
+  <header>
+    <div class="eyebrow">✦ welcome to the dark side ✦</div>
+    <h1>Kuromi's <em>Photobooth</em></h1>
+    <div class="sub">♡ capture your dark aesthetic ♡</div>
+    <div class="skulls">💀 ★ 💀 ★ 💀</div>
+  </header>
+
+  <div class="div"><div class="div-line"></div><span style="color:var(--violet);font-size:.9rem">✦</span><div class="div-line"></div></div>
+
+  <div class="grid">
+
+    <!-- CAMERA -->
+    <div class="card">
+      <div id="start-screen">
+        <div class="s-icon">📸</div>
+        <p class="s-desc">Take 3 photos for your<br>Kuromi photo strip!<br><br>Pick a filter · snap your shots<br>then download your strip ♡</p>
+        <button class="s-btn" id="startBtn">✦ open camera ✦</button>
+        <p class="s-note">🔒 camera stays on your device · never uploaded</p>
+      </div>
+
+      <div id="camUI" style="display:none">
+        <div class="lbl">Live Preview</div>
+        <div class="vid-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <div id="filterOverlay"></div>
+          <div class="vc tl"></div><div class="vc tr"></div>
+          <div class="vc bl"></div><div class="vc br"></div>
+          <div class="live">LIVE</div>
+          <div id="countdown">3</div>
+          <div id="flash"></div>
+        </div>
+
+        <div class="lbl">Filters</div>
+        <div class="btn-row" id="filterRow"></div>
+
+        <div class="shoot-wrap">
+          <button class="shoot" id="shootBtn"><span>📸 &nbsp;Take Photo</span></button>
+          <div class="shots-left" id="shotsLeft">3 shots remaining</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRIP -->
+    <div class="card strip-card">
+      <div class="lbl">Your Photo Strip</div>
+      <div class="strip-paper" id="stripPaper">
+        <div class="strip-top">
+          <div class="strip-brand">KUROMI BOOTH</div>
+          <div class="strip-date" id="stripDate"></div>
+        </div>
+        <div class="strip-slots" id="stripSlots"></div>
+        <div class="strip-footer" id="stripFooter">✦ &nbsp;♡&nbsp; 💀 &nbsp;♡&nbsp; ✦</div>
+      </div>
+      <div class="lbl">Strip Color</div>
+      <div class="sw-row" id="swRow"></div>
+      <div style="margin-top:1rem">
+        <button class="abt pri" id="dlBtn" disabled>💾 &nbsp;Download Strip</button>
+        <button class="abt sec" id="retakeBtn">↺ &nbsp;Retake All</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+<canvas id="capCanvas" style="display:none"></canvas>
+
+<script>
+// ══ AUDIO ════════════════════════════════════════════════
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+function wake(){ if(AC.state==='suspended') AC.resume(); }
+
+function snd(type){
+  wake();
+  const now = AC.currentTime;
+  function osc(t,f){ const o=AC.createOscillator(); o.type=t; o.frequency.value=f; return o; }
+  function gn(v){ const g=AC.createGain(); g.gain.value=v; g.connect(AC.destination); return g; }
+
+  if(type==='click'){
+    const o=osc('sine',880), g=gn(0.13);
+    o.connect(g); o.frequency.exponentialRampToValueAtTime(1200,now+.07);
+    g.gain.exponentialRampToValueAtTime(.001,now+.18); o.start(now); o.stop(now+.2);
+  } else if(type==='filter'){
+    [660,880,1100].forEach((f,i)=>{
+      const o=osc('sine',f), g=gn(0);
+      o.connect(g);
+      g.gain.linearRampToValueAtTime(.09, now+i*.045+.03);
+      g.gain.exponentialRampToValueAtTime(.001, now+i*.045+.18);
+      o.start(now+i*.045); o.stop(now+i*.045+.22);
+    });
+  } else if(type==='shutter'){
+    const buf=AC.createBuffer(1,AC.sampleRate*.1,AC.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*.022));
+    const src=AC.createBufferSource(), lp=AC.createBiquadFilter(), g=gn(0.28);
+    lp.type='lowpass'; lp.frequency.value=2600;
+    src.buffer=buf; src.connect(lp); lp.connect(g); src.start(now);
+  } else if(type==='fanfare'){
+    [523,659,784,1047].forEach((f,i)=>{
+      const o=osc('triangle',f), g=gn(0);
+      o.connect(g);
+      g.gain.linearRampToValueAtTime(.12,now+i*.09+.04);
+      g.gain.exponentialRampToValueAtTime(.001,now+i*.09+.22);
+      o.start(now+i*.09); o.stop(now+i*.09+.26);
+    });
+  } else if(type==='tick'){
+    const o=osc('square',660), g=gn(0.07);
+    o.connect(g); g.gain.exponentialRampToValueAtTime(.001,now+.07);
+    o.start(now); o.stop(now+.09);
+  } else if(type==='hover'){
+    const o=osc('sine',1500), g=gn(0.035);
+    o.connect(g); g.gain.exponentialRampToValueAtTime(.001,now+.05);
+    o.start(now); o.stop(now+.06);
+  }
+}
+
+// Sound wiring
+document.addEventListener('click', e => {
+  wake();
+  const t=e.target;
+  if(t.closest('.fbtn'))      snd('filter');
+  else if(t.closest('.shoot'))snd('shutter');
+  else if(t.closest('.sw'))   snd('filter');
+  else if(t.closest('button'))snd('click');
+});
+let _lh='';
+document.addEventListener('mouseover', e=>{
+  const el=e.target.closest('.fbtn,.sw,.shoot,.s-btn,.abt');
+  if(el && el!==_lh){_lh=el; snd('hover');}
+  else if(!el) _lh='';
+},{passive:true});
+
+// ══ BG DECORATION ════════════════════════════════════════
+const bgWrap = document.getElementById('bg-wrap');
+const DECO=['💀','★','✦','♡','🌙','⋆','✿','☆'];
+for(let i=0;i<20;i++){
+  const d=document.createElement('div'); d.className='deco';
+  d.textContent=DECO[i%DECO.length];
+  d.style.cssText=`left:${Math.random()*100}%;font-size:${.7+Math.random()*1.1}rem;opacity:.1;
+    animation-duration:${8+Math.random()*16}s;animation-delay:${-Math.random()*20}s`;
+  bgWrap.appendChild(d);
+}
+for(let i=0;i<60;i++){
+  const s=document.createElement('div'); s.className='star';
+  const sz=1+Math.random()*2;
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;
+    width:${sz}px;height:${sz}px;
+    animation-duration:${2+Math.random()*4}s;animation-delay:${-Math.random()*5}s`;
+  bgWrap.appendChild(s);
+}
+
+// ══ 3D PIXEL HEARTS ══════════════════════════════════════
+const HPAL=[
+  ['#ffb3d9','#ff6eb4','#c4336a'],
+  ['#e0b3ff','#b06eff','#6a2ebb'],
+  ['#ffd6f0','#ff80c8','#aa2266'],
+  ['#ffffff','#d4aaff','#7b2fff'],
+  ['#ffcce0','#ff99c8','#d4336a'],
+];
+// 11×10 pixel heart: 0=transparent 1=highlight 2=mid 3=shadow
+const HGRID=[
+  [0,0,1,1,0,0,0,1,1,0,0],
+  [0,1,2,2,1,0,1,2,2,1,0],
+  [1,2,2,2,2,1,2,2,2,2,1],
+  [1,2,2,2,2,2,2,2,2,2,1],
+  [1,2,2,2,2,2,2,2,2,2,1],
+  [0,1,2,2,2,2,2,2,2,1,0],
+  [0,0,1,2,2,2,2,2,1,0,0],
+  [0,0,0,1,2,2,2,1,0,0,0],
+  [0,0,0,0,1,2,1,0,0,0,0],
+  [0,0,0,0,0,1,0,0,0,0,0],
+];
+function heartSVG(sz,c1,c2,c3){
+  const p=sz/11; let rects='';
+  HGRID.forEach((row,r)=>row.forEach((v,c)=>{
+    if(!v) return;
+    rects+=`<rect x="${c*p}" y="${r*p}" width="${p}" height="${p}" fill="${v===1?c1:v===2?c2:c3}"/>`;
+  }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz*.92}"
+    viewBox="0 0 ${11*p} ${10*p}" shape-rendering="crispEdges">${rects}</svg>`;
+}
+const heartWrap=document.getElementById('heart-wrap');
+function spawnHeart(){
+  const pal=HPAL[Math.floor(Math.random()*HPAL.length)];
+  const sz=14+Math.floor(Math.random()*30);
+  const dur=11+Math.random()*18;
+  const hx=(Math.random()-.5)*130;
+  const w=document.createElement('div'); w.className='hw';
+  w.style.cssText=`left:${Math.random()*98}%;--hy:${-(window.innerHeight+100)}px;--hx:${hx}px;
+    animation-duration:${dur}s;animation-delay:${(-Math.random()*dur*.8)}s`;
+  const inner=document.createElement('div'); inner.className='hi';
+  inner.innerHTML=heartSVG(sz,pal[0],pal[1],pal[2]);
+  inner.style.cssText=`animation-duration:${1.4+Math.random()*2.2}s,${1.8+Math.random()*2.5}s;
+    animation-delay:${Math.random()*2}s,${Math.random()*2}s`;
+  w.appendChild(inner); heartWrap.appendChild(w);
+  w.addEventListener('animationend',()=>w.remove());
+}
+for(let i=0;i<18;i++) spawnHeart();
+function heartLoop(){ spawnHeart(); setTimeout(heartLoop, 650+Math.random()*800); }
+setTimeout(heartLoop,400);
+
+// ══ FILTERS ══════════════════════════════════════════════
+const FILTERS=[
+  {id:'none',    label:'Normal',      css:'',                             ov:''},
+  {id:'kuromi',  label:'💜 Kuromi',   css:'contrast(1.05) saturate(.85)', ov:'rgba(120,40,200,.18)'},
+  {id:'ghost',   label:'🤍 Ghost',    css:'grayscale(.8) brightness(1.1)',ov:''},
+  {id:'blush',   label:'🌸 Blush',    css:'',                             ov:'rgba(255,182,210,.22)'},
+  {id:'vintage', label:'🕯 Vintage',  css:'sepia(.35) brightness(1.05)', ov:'rgba(255,210,160,.1)'},
+  {id:'lavender',label:'💐 Lavender', css:'',                             ov:'rgba(180,130,255,.2)'},
+  {id:'rose',    label:'🌹 Rose',     css:'',                             ov:'rgba(220,80,130,.15)'},
+  {id:'dreamy',  label:'✨ Dreamy',   css:'brightness(1.08) saturate(.9)',ov:'rgba(210,180,255,.18)'},
+];
+let AF=FILTERS[0];
+const filterRow=document.getElementById('filterRow');
+FILTERS.forEach(f=>{
+  const b=document.createElement('button');
+  b.className='fbtn'+(f.id==='none'?' on':'');
+  b.textContent=f.label;
+  b.onclick=()=>{
+    AF=f;
+    filterRow.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('video').style.filter=f.css;
+    document.getElementById('filterOverlay').style.background=f.ov;
+  };
+  filterRow.appendChild(b);
+});
+
+// ══ THEMES ═══════════════════════════════════════════════
+const THEMES=[
+  {id:'w', bg:'#ffffff', txt:'#9b59b6'},
+  {id:'l', bg:'#f0e8ff', txt:'#7b2fff'},
+  {id:'b', bg:'#1a0020', txt:'#d4aaff'},
+  {id:'p', bg:'#ffe8f5', txt:'#cc4488'},
+  {id:'m', bg:'#e8fff5', txt:'#228866'},
+];
+let AT=THEMES[0];
+const swRow=document.getElementById('swRow');
+THEMES.forEach(th=>{
+  const sw=document.createElement('div');
+  sw.className='sw'+(th===AT?' on':'');
+  sw.style.cssText=`background:${th.bg};border-color:${th.txt}`;
+  sw.onclick=()=>{
+    AT=th;
+    swRow.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));
+    sw.classList.add('on'); applyTheme();
+  };
+  swRow.appendChild(sw);
+});
+function applyTheme(){
+  const p=document.getElementById('stripPaper');
+  p.style.background=AT.bg;
+  p.querySelectorAll('.strip-brand,.strip-date,.strip-footer').forEach(el=>el.style.color=AT.txt);
+  p.querySelectorAll('.slot-ph p').forEach(el=>el.style.color=AT.txt+'88');
+}
+
+// ══ STRIP ════════════════════════════════════════════════
+const MAX=3;
+let photos=[];
+document.getElementById('stripDate').textContent=
+  new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+
+function renderStrip(){
+  const el=document.getElementById('stripSlots');
+  el.innerHTML='';
+  for(let i=0;i<MAX;i++){
+    const slot=document.createElement('div'); slot.className='strip-slot';
+    if(photos[i]){
+      const img=document.createElement('img'); img.src=photos[i]; slot.appendChild(img);
+    } else {
+      slot.innerHTML=`<div class="slot-ph"><span>📷</span><p>Photo ${i+1}</p></div>`;
+    }
+    el.appendChild(slot);
+  }
+  applyTheme();
+  const left=MAX-photos.length;
+  document.getElementById('shotsLeft').textContent=
+    left>0?`${left} shot${left!==1?'s':''} remaining`:'✦ strip complete!';
+  document.getElementById('shootBtn').disabled=photos.length>=MAX;
+  document.getElementById('dlBtn').disabled=photos.length===0;
+}
+renderStrip();
+
+// ══ CAMERA ═══════════════════════════════════════════════
+let stream=null;
+document.getElementById('startBtn').onclick=async()=>{
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    const vid=document.getElementById('video');
+    vid.srcObject=stream;
+    await new Promise(res=>vid.onloadedmetadata=res);
+    vid.play();
+    document.getElementById('start-screen').style.display='none';
+    document.getElementById('camUI').style.display='block';
+    toast('✦ Camera ready! Say koebi~ ♡');
+  }catch(e){
+    document.getElementById('start-screen').innerHTML=
+      `<div class="s-icon">😿</div><p class="s-desc">Camera blocked.<br>Please allow camera access in your browser.</p>`;
+  }
+};
+
+// ══ SHOOT ════════════════════════════════════════════════
+let shooting=false;
+document.getElementById('shootBtn').onclick=async()=>{
+  if(shooting||photos.length>=MAX) return;
+  shooting=true;
+  document.getElementById('shootBtn').disabled=true;
+
+  // Countdown
+  const cd=document.getElementById('countdown');
+  cd.style.display='flex';
+  for(let n=3;n>=1;n--){
+    cd.textContent=n;
+    cd.classList.remove('pop'); void cd.offsetWidth;
+    cd.classList.add('pop');
+    snd('tick');
+    await sleep(900);
+  }
+  cd.style.display='none';
+
+  // Flash
+  const fl=document.getElementById('flash');
+  fl.style.opacity='1'; setTimeout(()=>fl.style.opacity='0',130);
+
+  // Capture
+  const vid=document.getElementById('video');
+  const cap=document.getElementById('capCanvas');
+  cap.width=vid.videoWidth||640; cap.height=vid.videoHeight||480;
+  const ctx=cap.getContext('2d');
+
+  // Draw video un-mirrored (flip back the selfie mirror)
+  ctx.save();
+  ctx.translate(cap.width,0); ctx.scale(-1,1);
+  ctx.filter=AF.css||'none';
+  ctx.drawImage(vid,0,0,cap.width,cap.height);
+  ctx.restore();
+  ctx.filter='none';
+
+  // Color overlay
+  if(AF.ov){ ctx.fillStyle=AF.ov; ctx.fillRect(0,0,cap.width,cap.height); }
+
+  photos.push(cap.toDataURL('image/jpeg',.92));
+  renderStrip();
+  confetti();
+  for(let i=0;i<7;i++) setTimeout(spawnHeart,i*70);
+  toast(photos.length===MAX?'💜 Strip complete! Download it!':`✦ Photo ${photos.length} taken!`);
+  shooting=false;
+  if(photos.length<MAX) document.getElementById('shootBtn').disabled=false;
+};
+
+// ══ RETAKE ═══════════════════════════════════════════════
+document.getElementById('retakeBtn').onclick=()=>{
+  photos=[];
+  renderStrip(); toast('↺ Starting fresh~');
+};
+
+// ══ DOWNLOAD ═════════════════════════════════════════════
+document.getElementById('dlBtn').onclick=async()=>{
+  if(!photos.length) return;
+  const PAD=12,GAP=5,SW=280,SH=Math.round(SW*3/4),HDR=38,FTR=28;
+  const TW=SW+PAD*2, TH=HDR+(SH+GAP)*MAX-GAP+FTR+PAD*2;
+  const cvs=document.createElement('canvas');
+  cvs.width=TW*2; cvs.height=TH*2;
+  const ctx=cvs.getContext('2d'); ctx.scale(2,2);
+
+  // Background
+  ctx.fillStyle=AT.bg; ctx.fillRect(0,0,TW,TH);
+
+  // Header
+  ctx.fillStyle=AT.txt;
+  ctx.font='bold 9px monospace'; ctx.textBaseline='middle';
+  ctx.fillText('KUROMI BOOTH',PAD,PAD+HDR/2-6);
+  ctx.font='7px monospace';
+  ctx.fillText(document.getElementById('stripDate').textContent,PAD,PAD+HDR/2+7);
+
+  // Photos
+  const imgs=await Promise.all(photos.map(src=>new Promise(res=>{
+    const i=new Image(); i.onload=()=>res(i); i.src=src;
+  })));
+  imgs.forEach((img,i)=>{
+    ctx.drawImage(img,PAD,PAD+HDR+i*(SH+GAP),SW,SH);
+  });
+  // Empty slots
+  for(let i=imgs.length;i<MAX;i++){
+    ctx.fillStyle=AT.txt+'22';
+    ctx.fillRect(PAD,PAD+HDR+i*(SH+GAP),SW,SH);
+  }
+  // Footer
+  ctx.fillStyle=AT.txt;
+  ctx.font='9px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('✦  ♡  💀  ♡  ✦',TW/2,TH-FTR/2-PAD/2);
+
+  const a=document.createElement('a');
+  a.download='kuromi-photobooth.jpg';
+  a.href=cvs.toDataURL('image/jpeg',.94);
+  a.click();
+  confetti(); snd('fanfare'); toast('💾 Saved! Slay~ 💜');
+};
+
+// ══ CONFETTI ═════════════════════════════════════════════
+const CSYMS=['💀','★','✦','♡','🌙'];
+function confetti(){
+  for(let i=0;i<30;i++){
+    const el=document.createElement('div'); el.className='conf';
+    el.textContent=CSYMS[Math.floor(Math.random()*CSYMS.length)];
+    el.style.cssText=`left:${10+Math.random()*80}%;top:-8px;
+      font-size:${.7+Math.random()*.7}rem;
+      animation-duration:${.9+Math.random()*1.4}s;
+      animation-delay:${Math.random()*.35}s`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+// ══ TOAST ════════════════════════════════════════════════
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ══ UTIL ═════════════════════════════════════════════════
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+</script>
+</body>
+</html>
